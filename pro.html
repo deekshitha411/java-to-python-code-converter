@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Converter</title>
+    <link rel="stylesheet" href="pro.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.23.1/ace.js"></script>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Code Converter</h1>
+            <p>Transform your code instantly. Fast, accurate, and simple.</p>
+            <div class="status-labels">
+                <span>⚡ Lightning Fast</span>
+                <span>🎯 Accurate</span>
+                <span>⏱️ Real-time</span>
+            </div>
+            
+            <div class="language-pill">
+                <span>Java</span>
+                <span class="arrow">→</span>
+                <span>Python</span>
+            </div>
+        </header>
+
+        <main class="editor-section">
+            <div class="editor-container">
+                <div class="label">java</div>
+                <textarea placeholder="// Enter your Java code here..." id="input"></textarea>
+            </div>
+
+            <div class="editor-container">
+                <div class="label">python</div>
+                <textarea placeholder="# Python code will appear here..." readonly id="output"></textarea>
+            </div>
+        </main>
+
+        <button class="convert-btn" onclick="convertCode()">Convert Code</button>
+    </div>
+          <script>
+async function convertCode() {
+    const code = document.getElementById("input").value;
+    const output = document.getElementById("output");
+
+    try {
+        const response = await fetch("http://127.0.0.1:9000/convert", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                code: code,
+                source_lang: "java",
+                target_lang: "python"
+            })
+        });
+
+        const data = await response.json();
+
+        console.log("Full Response:", data);
+
+        if (data.status === "error") {
+            output.value = data.message;
+        } 
+        else if (data.status === "partial") {
+            output.value = data.message + "\n\n" + data.converted_code;
+        } 
+        else {
+            output.value = data.converted_code;
+        }
+
+    } catch (error) {
+        output.value = "⚠️ Cannot connect to server.\n\n💡 Make sure backend is running.";
+        console.error(error);
+    }
+}
+</script>
+
+</body>
+</html>
